@@ -4,6 +4,9 @@ package chat.v1;
 
 service ChatService {
   rpc Guess (GuessRequest) returns (GuessResponse);
+  // Guess ile ayni istek; cevap cumle cumle akar (telefon/TTS gecikmesini
+  // dusurur). Once textDelta tasiyan olaylar, en sonda tam cevapla final olayi.
+  rpc GuessStream (GuessRequest) returns (stream GuessStreamEvent);
   // NPM raporlama: otel yoneticisinin serbest metin sorusu.
   rpc ReportQuery (ReportQueryRequest) returns (ReportQueryResponse);
   // NPM raporlama DUZENLEME MODU: kayitli bir raporun SQL'ini kucuk bir
@@ -106,6 +109,8 @@ message GuessRequest {
   string message = 8;
   // production=false iken gateway'in gönderdiği prompt/tool override paketi
   string aiOverrides = 9;
+  // "phone" ise cevaptaki sayilar harfle yazilir; bos veya "chat" ise rakamla.
+  string channel = 10;
     string checkin = 11;
   string checkout = 12;
 }
@@ -132,4 +137,11 @@ message GuessResponse {
   int32 totalTokens = 2;
   int32 inputTokens = 3;
   int32 outputTokens = 4;
+}
+
+message GuessStreamEvent {
+  // Cevabin bir cumlesi. Bos ise bu olay son olaydir.
+  string textDelta = 1;
+  // Yalnizca son olayda dolu: tam cevap ve token sayilari.
+  GuessResponse final = 2;
 }
