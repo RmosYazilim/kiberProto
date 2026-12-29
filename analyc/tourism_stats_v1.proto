@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package analyc.v1;
+
+// Turizm istatistikleri cekimi. Otomatik job YOK; yalniz bu RPC'lerle baslar.
+// Unary: cekim bitince doner (genelde 5-30 sn), deadline en az 5 dk verilmeli.
+// Baglanti kopmasi cekimi DURDURMAZ. Tekrar cagirmak guvenlidir (upsert).
+service TourismStatsService {
+  // Eurostat -> EurostatStats tablosu (yillik, Turkiye ve rakipler).
+  rpc FetchEurostatStats (FetchEurostatStatsRequest) returns (FetchTourismStatsResponse);
+
+  // TUIK -> TuikStats tablosu (yillik + ceyreklik, Turkiye geneli).
+  rpc FetchTuikStats (FetchTuikStatsRequest) returns (FetchTourismStatsResponse);
+}
+
+message FetchEurostatStatsRequest {}
+
+message FetchTuikStatsRequest {}
+
+message FetchTourismStatsResponse {
+  string status = 1;    // ok | partial | error | already_running
+  int32 inserted = 2;   // yeni satir
+  int32 updated = 3;    // degeri degisen satir
+  int32 unchanged = 4;
+  repeated DatasetError errors = 5;  // partial / error: cekilemeyen kaynak tablolar
+}
+
+message DatasetError {
+  string dataset = 1;   // orn. tour_occ_arn2, harcama_turleri
+  string message = 2;
+}
